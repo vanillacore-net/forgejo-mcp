@@ -1,0 +1,11 @@
+/forgejo-mcp
+*.json
+*.key
+*.pem
+*.crt
+*.token
+*.session
+*.pass
+*.log
+.env*
+/private/

@@ -1,0 +1,9 @@
+*
+!go.mod
+!go.sum
+!main.go
+!forgejo.go
+!logs.go
+!session.go
+!server_test.go
+!Dockerfile
