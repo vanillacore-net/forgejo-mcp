@@ -82,6 +82,18 @@ docker run --rm -p 8443:8443 -v /etc/forgejo-mcp:/config:ro \
 
 Mount only the service's own secrets directory. The container runs as UID 65532. For Kubernetes use a read-only Secret volume with matching group access, no service account token, a ClusterIP service and a network policy for your clients.
 
+## Troubleshooting repository access
+
+Repository access has two separate checks: the MCP profile must allow the repository, and the Forgejo account and personal access token (PAT) behind that profile must have the required access. In hosted mode, the client's Bearer key selects the MCP profile; it is not the Forgejo PAT.
+
+| Symptom | What to check |
+| --- | --- |
+| HTTP `401 Unauthorized` from the MCP endpoint | The hosted server did not accept the Bearer key. Check that the client sends the key for the intended profile and that its digest is configured on the server. |
+| MCP tool error `repository not allowed` | Check that `repo` is in `owner/repo` form and is listed in `repos` for the active profile. This check happens before any request to Forgejo, so it says nothing about whether the repository exists or the PAT can read it. |
+| MCP tool error `Forgejo HTTP 401`, `Forgejo HTTP 403`, or `Forgejo HTTP 404` from `repo_context` | The request reached Forgejo. Verify the profile's `origin`, the repository name, and the PAT's validity, scopes, and account permissions. A `404` can mean either that the repository does not exist or that the account cannot see it. Access through a browser or CLI using a different account does not verify the profile's access. |
+
+To grant read access, add only the intended `owner/repo` to that profile. Ensure the Forgejo account can read that repository and the PAT has the required read scopes. Leave writes disabled and do not replace the allowlist with a wildcard. Restart the server to load the updated profile. From the same MCP client, call `repo_context` for the newly allowed repository and confirm that a repository outside the allowlist still returns `repository not allowed`.
+
 ## Actions compatibility
 
 | Path | Credential | Coverage |
